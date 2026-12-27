@@ -1,2 +1,5 @@
 
 .zmk/
+
+# Firmware compilado en la computadora
+firmware/

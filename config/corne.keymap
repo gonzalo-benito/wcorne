@@ -1,128 +1,270 @@
+/*
+ * corne.keymap: el mapa de teclas de mi Corne (firmware ZMK).
+ *
+ * Pensado para Windows con el idioma "English (US) - International",
+ * igual que mis notebooks. Explicación completa en GUIA.md.
+ *
+ * Cada capa es una grilla de 42 teclas: 3 filas de 12 y 6 pulgares.
+ * Números de posición de cada tecla (por si agrego combos):
+ *
+ *     0  1  2  3  4  5 |  6  7  8  9 10 11
+ *    12 13 14 15 16 17 | 18 19 20 21 22 23
+ *    24 25 26 27 28 29 | 30 31 32 33 34 35
+ *             36 37 38 | 39 40 41
+ *
+ * Cómo leer cada tecla:
+ *   &kp X       manda la tecla X (lista: https://zmk.dev/docs/keymaps/list-of-keycodes)
+ *   &mo CAPA    activa esa capa mientras la mantengo
+ *   &trans      hace lo mismo que en la capa de abajo
+ *   &none       no hace nada
+ *   LS(X)/RA(X)/LG(X)  X con Shift / con AltGr / con Windows
+ */
+
 #include <behaviors.dtsi>
 #include <dt-bindings/zmk/bt.h>
-#include <dt-bindings/zmk/ext_power.h>
 #include <dt-bindings/zmk/keys.h>
-#include "keys_es_latin_american.h"
 
-#define BASE_TD     0
-#define BASE_NORMAL 1
-#define LOWER       2
-#define RAISE       3
-#define EXTRA       4
+// ---------------------------------------------------------------------------
+// Capas (el número es el orden dentro de "keymap", más abajo)
+// ---------------------------------------------------------------------------
+#define BASE    0   // letras
+#define LOWER   1   // pulgar derecho del medio:   SÍMBOLOS (con la mano izquierda) y flechas
+#define RAISE   2   // pulgar izquierdo del medio: NÚMEROS y flechas (con la derecha), volumen
+#define EXTRA   3   // Lower + Raise juntos:       F1-F12, Bluetooth, Inicio/Fin
+
+// ---------------------------------------------------------------------------
+// Caracteres del español (en English International salen con AltGr)
+// ---------------------------------------------------------------------------
+#define ABRE_PREG   RA(FSLH)   // ¿  (AltGr + /)
+#define ABRE_EXCL   RA(N1)     // ¡  (AltGr + 1)
+
+// Win + Alt + K: atajo de Windows 11 para mutear el micrófono en apps compatibles (Teams).
+// Con windows/microfono.ahk abierto (necesita AutoHotkey), funciona en cualquier app.
+#define MUTEAR_MIC  LG(LA(K))
+
+// Atajos que recibe windows/cambiar-compu.ahk para mover el monitor y el mouse.
+#define AVISO_COMPU_1  LC(LA(F13))
+#define AVISO_COMPU_2  LC(LA(F14))
+
+// Modificadores que "dan vuelta" un signo doble (ver "Signos dobles").
+#define CON_SHIFT_O_ALTGR  (MOD_LSFT|MOD_RSFT|MOD_RALT)
 
 / {
-    combos {
-        compatible = "zmk,combos";
-
-        er_less {
-            bindings = <&kp ES_LT>;
-            key-positions = <3 4>;
-        };
-
-        rt_greater {
-            bindings = <&kp ES_GT>;
-            key-positions = <4 5>;
-        };
-
-        yu_plus {
-            bindings = <&kp ES_PLUS>;
-            key-positions = <6 7>;
-        };
-
-        hj_minus {
-            bindings = <&kp MINUS>;
-            key-positions = <18 19>;
-        };
-
-        nm_asterisk {
-            bindings = <&kp ES_ASTERISK>;
-            key-positions = <30 31>;
-        };
-
-        space_enter_base {
-            timeout-ms = <100>;
-            key-positions = <38 39>;
-            layers = <BASE_TD BASE_NORMAL>;
-            bindings = <&base_hold BASE_NORMAL 0>;
-        };
-    };
-
+    // -----------------------------------------------------------------------
+    // Comportamientos propios
+    // -----------------------------------------------------------------------
     behaviors {
-        td_lshft_caps: td_lshft_caps {
+        // Shift: un toque = Shift, dos toques rápidos = Bloq Mayús.
+        shift_caps: shift_caps {
             compatible = "zmk,behavior-tap-dance";
-            label = "TD_LSHFT_CAPS";
             #binding-cells = <0>;
             tapping-term-ms = <200>;
             bindings = <&kp LSHFT>, <&kp CAPS>;
         };
 
-        base_hold: base_hold {
-            compatible = "zmk,behavior-hold-tap";
-            #binding-cells = <2>;
-            flavor = "tap-preferred";
-            tapping-term-ms = <2000>;
-            bindings = <&tog>, <&none>;
+        // Signos dobles: una sola tecla para los dos signos del par.
+        //   sola = el primero        con Shift o AltGr = el segundo
+        parentesis: parentesis {   // (   con Shift o AltGr: )
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp LPAR>, <&kp RPAR>;
+            mods = <CON_SHIFT_O_ALTGR>;
+        };
+
+        corchetes: corchetes {     // [   con Shift o AltGr: ]
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp LBKT>, <&kp RBKT>;
+            mods = <CON_SHIFT_O_ALTGR>;
+        };
+
+        llaves: llaves {           // {   con Shift o AltGr: }
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp LBRC>, <&kp RBRC>;
+            mods = <CON_SHIFT_O_ALTGR>;
+        };
+
+        angulos: angulos {         // <   con Shift o AltGr: >
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp LT>, <&kp GT>;
+            mods = <CON_SHIFT_O_ALTGR>;
+        };
+
+        preguntas: preguntas {     // ?   con Shift o AltGr: ¿
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp QMARK>, <&kp ABRE_PREG>;
+            mods = <CON_SHIFT_O_ALTGR>;
+        };
+
+        exclamaciones: exclamaciones {   // !   con Shift o AltGr: ¡
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp EXCL>, <&kp ABRE_EXCL>;
+            mods = <CON_SHIFT_O_ALTGR>;
+        };
+
+        guiones: guiones {         // -   con Shift o AltGr: _
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp MINUS>, <&kp UNDER>;
+            mods = <CON_SHIFT_O_ALTGR>;
+        };
+
+        igual_mas: igual_mas {     // =   con Shift o AltGr: +
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp EQUAL>, <&kp PLUS>;
+            mods = <CON_SHIFT_O_ALTGR>;
+        };
+
+        por_dividido: por_dividido {     // *   con Shift o AltGr: /   (en Raise)
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp STAR>, <&kp KP_DIVIDE>;
+            mods = <CON_SHIFT_O_ALTGR>;
+        };
+
+        // Flechas de Raise. Solo con AltGr: Shift + flecha tiene que seguir seleccionando texto.
+        izq_inicio: izq_inicio {   // ←   con AltGr: Inicio
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp LEFT>, <&kp HOME>;
+            mods = <(MOD_RALT)>;
+        };
+
+        der_fin: der_fin {         // →   con AltGr: Fin
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp RIGHT>, <&kp END>;
+            mods = <(MOD_RALT)>;
         };
     };
 
+    // Pasar a la otra computadora con una tecla: primero le avisa a la compu actual, que manda
+    // el monitor y el mouse, y 300 ms después el teclado se va por Bluetooth.
+    // BT_SEL cuenta desde 0: BT_SEL 0 es el 1 de la pantalla.
+    macros {
+        ir_a_compu_1: ir_a_compu_1 {   // personal
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <300>;
+            bindings = <&kp AVISO_COMPU_1>, <&bt BT_SEL 0>;
+        };
+
+        ir_a_compu_2: ir_a_compu_2 {   // trabajo
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <300>;
+            bindings = <&kp AVISO_COMPU_2>, <&bt BT_SEL 1>;
+        };
+    };
+
+    // -----------------------------------------------------------------------
+    // Capas
+    // -----------------------------------------------------------------------
     keymap {
         compatible = "zmk,keymap";
 
-        // 0: Base con tap-dance en Shift.
-        default_layer {
+        // BASE: letras, como un teclado en inglés.
+        // ╭──────┬───┬───┬───┬───┬───╮     ╭───┬───┬───┬───┬───┬───────╮
+        // │ Tab  │ Q │ W │ E │ R │ T │     │ Y │ U │ I │ O │ P │ Bksp  │
+        // │Shift*│ A │ S │ D │ F │ G │     │ H │ J │ K │ L │ ; │   '   │
+        // │ Ctrl │ Z │ X │ C │ V │ B │     │ N │ M │ , │ . │ / │Esc/Win│
+        // ╰──────┴───┴─┬─┴───┼───┴─┬─╯     ╰─┬─┴───┼───┴─┬─┴───┴───────╯
+        //            Alt  Raise  Espacio   Enter  Lower  AltGr
+        //
+        // Shift*:  dos toques = Bloq Mayús.
+        // Esc/Win: tocar = Esc, mantener = Windows (Win + V, Win + R, Win + Shift + S...).
+        // AltGr:   AltGr + N = ñ, AltGr + vocal = vocal con tilde.
+        base {
+            display-name = "Base";
             bindings = <
-&kp TAB         &kp Q  &kp W  &kp E  &kp R  &kp T        &kp Y  &kp U  &kp I      &kp O    &kp P           &kp BSPC
-&td_lshft_caps  &kp A  &kp S  &kp D  &kp F  &kp G        &kp H  &kp J  &kp K      &kp L    &kp ES_N_TILDE  &kp ES_ACUTE
-&kp LCTRL       &kp Z  &kp X  &kp C  &kp V  &kp B        &kp N  &kp M  &kp COMMA  &kp DOT  &kp ES_SLASH    &kp ESC
-                   &kp LALT  &mo RAISE  &kp SPACE        &kp RET  &mo LOWER  &kp INSERT
+&kp TAB      &kp Q  &kp W  &kp E  &kp R  &kp T     &kp Y  &kp U  &kp I      &kp O    &kp P     &kp BSPC
+&shift_caps  &kp A  &kp S  &kp D  &kp F  &kp G     &kp H  &kp J  &kp K      &kp L    &kp SEMI  &kp SQT
+&kp LCTRL    &kp Z  &kp X  &kp C  &kp V  &kp B     &kp N  &kp M  &kp COMMA  &kp DOT  &kp FSLH  &mt LGUI ESC
+                    &kp LALT  &mo RAISE  &kp SPACE     &kp RET  &mo LOWER  &kp RALT
             >;
         };
 
-        // 1: Base con Shift normal.
-        normal_base_layer {
+        // En los dibujos de abajo, [ ] marca la tecla que hay que mantener para estar en esa capa.
+
+        // LOWER (mantener pulgar derecho del medio): SÍMBOLOS y flechas.
+        // Los más usados están en la mano izquierda, que queda libre.
+        // Donde hay dos, el segundo sale con Shift o con AltGr (el pulgar izquierdo de afuera).
+        // Por ejemplo: ( = Lower + S, ) = Lower + AltGr + S.
+        // Las flechas están en el mismo lugar que en Raise.
+        // ╭──────┬───┬─────┬─────┬─────┬─────╮     ╭───┬───┬───┬───┬───┬──────╮
+        // │ Tab  │ @ │  #  │  $  │  %  │  &  │     │ ^ │ | │ \ │ ~ │ ` │ Bksp │
+        // │Shift │ · │ ( ) │ [ ] │ { } │ < > │     │ * │ · │ · │ · │ ↑ │  ·   │
+        // │ Ctrl │ · │ ? ¿ │ ! ¡ │ - _ │ = + │     │ · │ · │ · │ ← │ ↓ │  →   │
+        // ╰──────┴───┴──┬──┴──┬──┴───┬─┴─────╯     ╰─┬─┴───┼───┴─┬─┴───┴──────╯
+        //             AltGr  Raise Espacio         Enter [LOWER] AltGr
+        lower {
+            display-name = "Lower";
             bindings = <
-&kp TAB    &kp Q  &kp W  &kp E  &kp R  &kp T        &kp Y  &kp U  &kp I      &kp O    &kp P           &kp BSPC
-&kp LSHFT  &kp A  &kp S  &kp D  &kp F  &kp G        &kp H  &kp J  &kp K      &kp L    &kp ES_N_TILDE  &kp ES_ACUTE
-&kp LCTRL  &kp Z  &kp X  &kp C  &kp V  &kp B        &kp N  &kp M  &kp COMMA  &kp DOT  &kp ES_SLASH    &kp ESC
-              &kp LALT  &mo RAISE  &kp SPACE        &kp RET  &mo LOWER  &kp INSERT
+&kp TAB     &kp AT     &kp HASH     &kp DLLR        &kp PRCNT  &kp AMPS      &kp CARET  &kp PIPE  &kp BSLH  &kp TILDE  &kp GRAVE  &kp BSPC
+&kp LSHFT   &none      &parentesis  &corchetes      &llaves    &angulos      &kp STAR   &none     &none     &none      &kp UP     &none
+&kp LCTRL   &none      &preguntas   &exclamaciones  &guiones   &igual_mas    &none      &none     &none     &kp LEFT   &kp DOWN   &kp RIGHT
+                                &kp RALT  &mo RAISE  &kp SPACE         &kp RET  &mo LOWER  &kp RALT
             >;
         };
 
-        // 2: Lower. Shift hereda el comportamiento de la base activa.
-        lower_layer {
+        // RAISE (mantener pulgar izquierdo del medio): NÚMEROS, flechas y volumen.
+        // La mano derecha queda libre para los números, como en una calculadora.
+        // ╭──────┬────┬────┬────┬───┬───╮     ╭───┬───┬───┬───┬───┬──────╮
+        // │ Mute │Vol-│Vol+│Mic │ · │ % │     │ 7 │ 8 │ 9 │ + │ - │ Supr │
+        // │Shift │Ant.│Play│Sig.│ · │ = │     │ 4 │ 5 │ 6 │ 0 │ ↑ │ * /  │
+        // │ Ctrl │Win │ ·  │ ·  │ · │ · │     │ 1 │ 2 │ 3 │ ← │ ↓ │  →   │
+        // ╰──────┴────┴──┬─┴────┼───┴───┬╯     ╰─┬─┴───┼───┴─┬─┴───┴──────╯
+        //               Alt  [RAISE] Espacio    Enter  Lower  AltGr
+        //
+        // * /:  sola = por; con AltGr (pulgar derecho de afuera) o Shift = dividido.
+        // ← →:  con AltGr = Inicio y Fin.
+        // Mic: prende y apaga el micrófono (ver MUTEAR_MIC, arriba).
+        // Win: para mover ventanas con Win + flechas (la otra tecla Windows, la de Esc, acá es →).
+        raise {
+            display-name = "Raise";
             bindings = <
-&kp TAB    &kp ES_AT  &none   &none   &none            &none          &kp N7  &kp N8  &kp N9  &kp ES_PLUS     &kp ES_MINUS    &kp DELETE
-&trans     &none      &none   &none   &kp ES_LPAR      &kp ES_RPAR    &kp N4  &kp N5  &kp N6  &kp N0          &kp UP_ARROW    &kp KP_DIVIDE
-&kp LCTRL  &trans     &trans  &trans  &kp ES_QUESTION  &kp ES_EXCL    &kp N1  &kp N2  &kp N3  &kp LEFT_ARROW  &kp DOWN_ARROW  &kp RIGHT_ARROW
-                              &kp LGUI  &trans  &kp SPACE           &kp RET  &trans  &kp RALT
+&kp C_MUTE  &kp C_VOL_DN  &kp C_VOL_UP  &kp MUTEAR_MIC  &none      &kp PRCNT       &kp N7  &kp N8  &kp N9  &kp PLUS  &kp MINUS  &kp DEL
+&kp LSHFT   &kp C_PREV    &kp C_PP      &kp C_NEXT      &none      &kp EQUAL       &kp N4  &kp N5  &kp N6  &kp N0    &kp UP     &por_dividido
+&kp LCTRL   &kp LGUI      &none         &none           &none      &none           &kp N1  &kp N2  &kp N3  &izq_inicio  &kp DOWN  &der_fin
+                                &kp LALT  &mo RAISE  &kp SPACE         &kp RET  &mo LOWER  &kp RALT
             >;
         };
 
-        // 3: Raise.
-        raise_layer {
+        // EXTRA (mantener Lower + Raise juntos): lo que se usa poco o es delicado.
+        // ╭──────┬────┬────┬────┬────┬───────╮     ╭───────┬────────┬────┬──────┬─────┬─────╮
+        // │  F1  │ F2 │ F3 │ F4 │ F5 │  F6   │     │  F7   │   F8   │ F9 │ F10  │ F11 │ F12 │
+        // │Shift │BT← │BT→ │PC 1│PC 2│BTborra│     │   ·   │   ·    │ ·  │  ·   │RePág│  ·  │
+        // │ Ctrl │Alt │ ·  │ ·  │ ·  │Studio │     │   ·   │   ·    │ ·  │Inicio│AvPág│ Fin │
+        // ╰──────┴────┴──┬─┴────┼────┴──┬────╯     ╰───┬───┴────┬───┴────┬─┴──────┴─────┴─────╯
+        //               Alt  [RAISE] Espacio         Enter   [LOWER]   AltGr
+        //
+        // Bluetooth acá para no tocarlo sin querer (hacen falta los dos pulgares),
+        // y "borrar" lejos de los otros dos.
+        // PC 1 y PC 2: pasan teclado, mouse y monitor a esa computadora (ver windows/README.md).
+        // Inicio/Fin/RePág/AvPág están sobre las flechas, como Fn en una notebook.
+        // Shift, Ctrl y Alt están para combinar: Shift + Fin, Ctrl + Inicio, Alt + F4...
+        // Studio: desbloquea el teclado para editarlo en https://zmk.studio
+        extra {
+            display-name = "Extra";
             bindings = <
-&kp C_PLAY_PAUSE  &kp C_PREVIOUS  &kp C_NEXT  &kp C_MUTE  &kp C_VOLUME_DOWN  &kp C_VOLUME_UP    &kp KP_NUMBER_7  &kp KP_NUMBER_8  &kp KP_NUMBER_9  &kp ES_PLUS      &kp ES_MINUS    &kp ES_ASTERISK
-&kp LSHFT         &bt BT_PRV      &bt BT_NXT  &bt BT_CLR  &kp ES_LPAR        &kp ES_RPAR        &kp KP_NUMBER_4  &kp KP_NUMBER_5  &kp KP_NUMBER_6  &kp KP_NUMBER_0  &kp UP_ARROW    &kp KP_DIVIDE
-&kp LCTRL         &trans          &trans     &trans      &kp ES_QUESTION    &kp ES_EXCL        &kp KP_NUMBER_1  &kp KP_NUMBER_2  &kp KP_NUMBER_3  &kp LEFT_ARROW   &kp DOWN_ARROW  &kp RIGHT_ARROW
-                                                &kp LGUI  &trans  &kp SPACE                &kp RET  &trans  &kp RALT
-            >;
-        };
-
-        // 4: Extra, activa al mantener Lower + Raise.
-        extra_layer {
-            bindings = <
-&studio_unlock  &trans  &trans  &trans  &trans  &trans       &kp ES_EQUAL      &kp LS(SQT)         &kp ES_PIPE       &trans  &trans  &trans
-&trans          &trans  &trans  &trans  &trans  &trans       &kp ES_AT         &kp ES_SQT         &kp ES_BACKSLASH  &trans  &trans  &trans
-&trans          &trans  &trans  &trans  &trans  &trans       &ext_power EP_ON  &ext_power EP_OFF  &trans            &trans  &trans  &trans
-                               &trans  &trans  &kp SPACE    &kp ENTER  &trans  &kp RIGHT_ALT
+&kp F1      &kp F2      &kp F3      &kp F4  &kp F5  &kp F6           &kp F7            &kp F8             &kp F9  &kp F10   &kp F11    &kp F12
+&kp LSHFT   &bt BT_PRV  &bt BT_NXT  &ir_a_compu_1  &ir_a_compu_2  &bt BT_CLR       &none             &none              &none   &none     &kp PG_UP  &none
+&kp LCTRL   &kp LALT    &none       &none   &none   &studio_unlock   &none             &none              &none   &kp HOME  &kp PG_DN  &kp END
+                                &kp LALT  &mo RAISE  &kp SPACE         &kp RET  &mo LOWER  &kp RALT
             >;
         };
     };
 
+    // Mantener Lower + Raise activa EXTRA.
     conditional_layers {
         compatible = "zmk,conditional-layers";
 
-        extra_layer {
+        extra {
             if-layers = <LOWER RAISE>;
             then-layer = <EXTRA>;
         };

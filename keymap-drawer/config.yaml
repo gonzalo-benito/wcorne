@@ -1,0 +1,118 @@
+# Configuración de keymap-drawer: dibuja el mapa de teclas en keymap-drawer/corne.svg
+# GitHub lo vuelve a dibujar solo cada vez que cambia config/corne.keymap
+# (ver .github/workflows/dibujar-keymap.yml). Acá se eligen los textos de cada tecla.
+# Documentación: https://github.com/caksoylar/keymap-drawer
+parse_config:
+  trans_legend: {t: "▽", type: trans}
+  raw_binding_map:
+    "&shift_caps": {t: "Shift", h: "2x Mayús"}
+    # t = lo que sale solo. s = lo que sale con Shift (chico, gris, arriba).
+    # Teclas de la base: el signo de Shift es el normal de un teclado en inglés.
+    "&kp SEMI": {t: ";", s: ":"}
+    "&kp SQT": {t: "'", s: '"'}
+    "&kp COMMA": {t: ",", s: "<"}
+    "&kp DOT": {t: ".", s: ">"}
+    "&kp FSLH": {t: "/", s: "?"}
+    # Signos dobles de Lower.
+    "&parentesis": {t: "(", s: ")"}
+    "&corchetes": {t: "[", s: "]"}
+    "&llaves": {t: "{", s: "}"}
+    "&angulos": {t: "<", s: ">"}
+    "&preguntas": {t: "?", s: "¿"}
+    "&exclamaciones": {t: "!", s: "¡"}
+    "&guiones": {t: "-", s: "_"}
+    "&igual_mas": {t: "=", s: "+"}
+    # Raise: por y dividido.
+    "&por_dividido": {t: "*", s: "/"}
+    # Estas dos, solo con AltGr.
+    "&izq_inicio": {t: "←", s: "Inicio"}
+    "&der_fin": {t: "→", s: "Fin"}
+    "&studio_unlock": "Studio"
+    "&kp LG(LA(K))": "Mute Mic"
+    "&ir_a_compu_1": "PC 1"
+    "&ir_a_compu_2": "PC 2"
+    "&bt BT_PRV": "BT ←"
+    "&bt BT_NXT": "BT →"
+    "&bt BT_CLR": "BT borrar"
+    "&kp RA(FSLH)": "¿"
+    "&kp RA(N1)": "¡"
+    "&kp RALT": "AltGr"
+    "&kp LGUI": "Win"
+  zmk_keycode_map:
+    BSPC: "Bksp"
+    DEL: "Supr"
+    RET: "Enter"
+    SPACE: "Espacio"
+    LCTRL: "Ctrl"
+    LALT: "Alt"
+    LSHFT: "Shift"
+    TAB: "Tab"
+    ESC: "Esc"
+    C_PP: "Play"
+    C_PREV: "Anterior"
+    C_NEXT: "Siguiente"
+    C_MUTE: "Mute"
+    C_VOL_DN: "Vol -"
+    C_VOL_UP: "Vol +"
+    PG_UP: "RePág"
+    PG_DN: "AvPág"
+    HOME: "Inicio"
+    END: "Fin"
+    SEMI: ";"
+    SQT: "'"
+    COMMA: ","
+    DOT: "."
+    FSLH: "/"
+    AT: "@"
+    HASH: "#"
+    DLLR: "$"
+    PRCNT: "%"
+    CARET: "^"
+    AMPS: "&"
+    LBKT: "["
+    RBKT: "]"
+    LPAR: "("
+    RPAR: ")"
+    LBRC: "{"
+    RBRC: "}"
+    EQUAL: "="
+    QMARK: "?"
+    EXCL: "!"
+    PLUS: "+"
+    MINUS: "-"
+    STAR: "*"
+    GRAVE: "`"
+    TILDE: "~"
+    UNDER: "_"
+    DQT: '"'
+    PIPE: "|"
+    BSLH: "\\"
+    LT: "<"
+    GT: ">"
+    UP: "↑"
+    DOWN: "↓"
+    LEFT: "←"
+    RIGHT: "→"
+    N0: "0"
+    N1: "1"
+    N2: "2"
+    N3: "3"
+    N4: "4"
+    N5: "5"
+    N6: "6"
+    N7: "7"
+    N8: "8"
+    N9: "9"
+draw_config:
+  key_w: 64
+  key_h: 56
+  # Colores de los pulgares: Lower azul, Raise rojo.
+  # Rellena = la que hay que mantener para estar en esa capa. (37 y 40 son sus posiciones.)
+  svg_extra_style: |
+    text.shifted { fill: #6e7781; }
+    .keypos-40 rect.key { stroke: #1f6feb; stroke-width: 2.5; }
+    .keypos-37 rect.key { stroke: #d1242f; stroke-width: 2.5; }
+    .layer-Lower .keypos-40 rect.key, .layer-Extra .keypos-40 rect.key { fill: #1f6feb; }
+    .layer-Raise .keypos-37 rect.key, .layer-Extra .keypos-37 rect.key { fill: #d1242f; }
+    .layer-Lower .keypos-40 text, .layer-Extra .keypos-40 text,
+    .layer-Raise .keypos-37 text, .layer-Extra .keypos-37 text { fill: #ffffff; font-weight: bold; }

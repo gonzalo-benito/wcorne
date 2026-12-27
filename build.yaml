@@ -1,29 +1,26 @@
-# This file generates the GitHub Actions matrix.
-# For simple board + shield combinations, add them to the top level board and
-# shield arrays, for more control, add individual board + shield combinations
-# to the `include` property. You can also use the `cmake-args` property to
-# pass flags to the build command, `snippet` to add a Zephyr snippet, and
-# `artifact-name` to assign a name to distinguish build outputs from each other:
+# Qué firmware compila GitHub (ver .github/workflows/build.yml).
+# Cada entrada genera un archivo .uf2 dentro del .zip "firmware".
 #
-# board: [ "nice_nano" ]
-# shield: [ "corne_left", "corne_right" ]
-# include:
-#   - board: bdn9_rev2
-#   - board: nice_nano
-#     shield: reviung41
-#   - board: nice_nano
-#     shield: corne_left
-#     snippet: studio-rpc-usb-uart
-#     cmake-args: -DCONFIG_ZMK_STUDIO=y
-#     artifact-name: corne_left_with_studio
-#
+#   board:  la placa de cada mitad (nice!nano v2)
+#   shield: el teclado + la pantalla nice!view
+#   artifact-name: nombre del archivo .uf2 que se genera
 ---
 include:
-  - board: nice_nano_v2 
+  # Mitad izquierda (la central): guarda el keymap y se conecta a la PC.
+  # Tiene ZMK Studio activado, para editar las teclas desde https://zmk.studio por USB.
+  - board: nice_nano_v2
     shield: corne_left nice_view_adapter nice_view
     snippet: studio-rpc-usb-uart
     cmake-args: -DCONFIG_ZMK_STUDIO=y
+    artifact-name: corne_left
+
+  # Mitad derecha.
   - board: nice_nano_v2
     shield: corne_right nice_view_adapter nice_view
+    artifact-name: corne_right
+
+  # Borra todo lo guardado (emparejamientos Bluetooth, cambios de Studio).
+  # Solo para cuando algo anda mal. Ver GUIA.md, sección 7.
   - board: nice_nano_v2
     shield: settings_reset
+    artifact-name: settings_reset

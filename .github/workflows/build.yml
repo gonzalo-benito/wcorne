@@ -1,4 +1,8 @@
+# Compila el firmware cada vez que subo un cambio (o a mano con "Run workflow").
+# El resultado se baja desde la pestaña Actions: archivo "firmware" (.zip con los .uf2).
+# Qué placas y mitades se compilan está en build.yaml.
 name: Build ZMK firmware
+
 on: [push, pull_request, workflow_dispatch]
 
 jobs:

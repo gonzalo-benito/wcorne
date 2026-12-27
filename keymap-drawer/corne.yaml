@@ -1,0 +1,174 @@
+layout: {zmk_keyboard: corne}
+layers:
+  Base:
+  - Tab
+  - Q
+  - W
+  - E
+  - R
+  - T
+  - Y
+  - U
+  - I
+  - O
+  - P
+  - Bksp
+  - {t: Shift, h: 2x Mayús}
+  - A
+  - S
+  - D
+  - F
+  - G
+  - H
+  - J
+  - K
+  - L
+  - {t: ;, s: ':'}
+  - {t: '''', s: '"'}
+  - Ctrl
+  - Z
+  - X
+  - C
+  - V
+  - B
+  - N
+  - M
+  - {t: ',', s: <}
+  - {t: ., s: '>'}
+  - {t: /, s: '?'}
+  - {t: Esc, h: Win}
+  - Alt
+  - Raise
+  - Espacio
+  - Enter
+  - Lower
+  - AltGr
+  Lower:
+  - Tab
+  - '@'
+  - '#'
+  - $
+  - '%'
+  - '&'
+  - ^
+  - '|'
+  - \
+  - '~'
+  - '`'
+  - Bksp
+  - Shift
+  - ''
+  - {t: (, s: )}
+  - {t: '[', s: ']'}
+  - {t: '{', s: '}'}
+  - {t: <, s: '>'}
+  - '*'
+  - ''
+  - ''
+  - ''
+  - ↑
+  - ''
+  - Ctrl
+  - ''
+  - {t: '?', s: ¿}
+  - {t: '!', s: ¡}
+  - {t: '-', s: _}
+  - {t: '=', s: +}
+  - ''
+  - ''
+  - ''
+  - ←
+  - ↓
+  - →
+  - AltGr
+  - Raise
+  - Espacio
+  - Enter
+  - {t: Lower, type: held}
+  - AltGr
+  Raise:
+  - Mute
+  - Vol -
+  - Vol +
+  - Mute Mic
+  - ''
+  - '%'
+  - '7'
+  - '8'
+  - '9'
+  - +
+  - '-'
+  - Supr
+  - Shift
+  - Anterior
+  - Play
+  - Siguiente
+  - ''
+  - '='
+  - '4'
+  - '5'
+  - '6'
+  - '0'
+  - ↑
+  - {t: '*', s: /}
+  - Ctrl
+  - Win
+  - ''
+  - ''
+  - ''
+  - ''
+  - '1'
+  - '2'
+  - '3'
+  - {t: ←, s: Inicio}
+  - ↓
+  - {t: →, s: Fin}
+  - Alt
+  - {t: Raise, type: held}
+  - Espacio
+  - Enter
+  - Lower
+  - AltGr
+  Extra:
+  - F1
+  - F2
+  - F3
+  - F4
+  - F5
+  - F6
+  - F7
+  - F8
+  - F9
+  - F10
+  - F11
+  - F12
+  - Shift
+  - BT ←
+  - BT →
+  - PC 1
+  - PC 2
+  - BT borrar
+  - ''
+  - ''
+  - ''
+  - ''
+  - RePág
+  - ''
+  - Ctrl
+  - Alt
+  - ''
+  - ''
+  - ''
+  - Studio
+  - ''
+  - ''
+  - ''
+  - Inicio
+  - AvPág
+  - Fin
+  - Alt
+  - {t: Raise, type: held}
+  - Espacio
+  - Enter
+  - {t: Lower, type: held}
+  - AltGr
